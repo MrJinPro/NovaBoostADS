@@ -1,0 +1,6 @@
+{
+  "name": "NovaBoost Brand Connect",
+  "description": "Global creator marketplace & AI brand deals platform for advertisers, agencies, and streamers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

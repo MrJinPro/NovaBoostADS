@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User registration and account metadata for NovaBoost",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["advertiser", "streamer", "agency", "admin", "moderator"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "createdAt": { "type": "string" },
+        "lastLoginAt": { "type": "string" },
+        "language": { "type": "string" },
+        "currency": { "type": "string" },
+        "country": { "type": "string" },
+        "timezone": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "tikTokHandle": { "type": "string" },
+        "tikTokHandleLower": { "type": "string" },
+        "companyName": { "type": "string" },
+        "businessType": { "type": "string" },
+        "bio": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "middleName": { "type": "string" },
+        "tikTokUrl": { "type": "string" },
+        "liveUrl": { "type": "string" },
+        "followers": { "type": "number" },
+        "following": { "type": "number" },
+        "likes": { "type": "number" },
+        "avgCcv": { "type": "number" },
+        "peakCcv": { "type": "number" },
+        "avgStreamDuration": { "type": "string" },
+        "contentCategory": { "type": "string" },
+        "socials": {
+          "type": "object",
+          "properties": {
+            "tiktok": { "type": "string" },
+            "telegram": { "type": "string" },
+            "instagram": { "type": "string" },
+            "youtube": { "type": "string" },
+            "discord": { "type": "string" }
+          }
+        },
+        "payouts": {
+          "type": "object",
+          "properties": {
+            "usdtTrc20": { "type": "string" },
+            "usdtErc20": { "type": "string" },
+            "bankTransfer": { "type": "string" }
+          }
+        },
+        "streamerSettings": {
+          "type": "object",
+          "properties": {
+            "receiveNotifications": { "type": "boolean" },
+            "showProfilePublicly": { "type": "boolean" },
+            "allowBrandOffers": { "type": "boolean" },
+            "autoAcceptInvites": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["uid", "email", "role", "status", "createdAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Advertising campaign created by brand or agency",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "brandName": { "type": "string" },
+        "brandLogo": { "type": "string" },
+        "category": { "type": "string" },
+        "budgetTotal": { "type": "number" },
+        "payoutPerStreamer": { "type": "number" },
+        "creatorUid": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "brandName", "budgetTotal", "creatorUid"]
+    },
+    "Application": {
+      "title": "Campaign Application",
+      "description": "Streamer application or contract for a campaign",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "streamerUid": { "type": "string" },
+        "streamerName": { "type": "string" },
+        "proposedPrice": { "type": "number" },
+        "status": { "type": "string" },
+        "appliedAt": { "type": "string" }
+      },
+      "required": ["id", "campaignId", "streamerUid", "proposedPrice"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents keyed by Auth UID"
+    },
+    "/campaigns/{campaignId}": {
+      "schema": "Campaign",
+      "description": "Campaign documents"
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Streamer applications for campaigns"
+    }
+  }
+}
