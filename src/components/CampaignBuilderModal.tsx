@@ -25,7 +25,25 @@ import {
   HelpCircle,
   Eye,
   Radio,
-  Share2
+  Share2,
+  Video,
+  Gamepad2,
+  ShoppingBag,
+  Smartphone,
+  Globe2,
+  MapPin,
+  Lock,
+  FileCheck2,
+  Award,
+  Sliders,
+  Tag,
+  Tv,
+  Flame,
+  ShieldAlert,
+  Percent,
+  TrendingUp,
+  FileCode,
+  UserCheck
 } from 'lucide-react';
 import { 
   Campaign, 
@@ -34,7 +52,12 @@ import {
   CampaignIntegrationFormat,
   CampaignBrandMaterial,
   CampaignCCVTier,
-  CampaignFollowerTier
+  CampaignFollowerTier,
+  CampaignScenarioType,
+  CampaignScenarioDetails,
+  CampaignSelectionCriteria,
+  CampaignCooperationConditions,
+  ExtendedPaymentModelType
 } from '../types';
 
 interface CampaignBuilderModalProps {
@@ -79,6 +102,43 @@ const INTEGRATION_FORMATS = [
   'Ответы на вопросы о продукте'
 ];
 
+export const SCENARIO_TYPES_CONFIG: {
+  id: CampaignScenarioType;
+  title: string;
+  icon: any;
+  desc: string;
+  badge: string;
+}[] = [
+  { id: 'live_integration', title: '1. LIVE-интеграция', icon: Radio, desc: 'Реклама во время прямого эфира в TikTok LIVE (устное упоминание, баннер, демо, одежда, QR)', badge: 'Прямой эфир' },
+  { id: 'video_integration', title: '2. Видео-интеграция', icon: Video, desc: 'Заранее записанный видеоролик с жесткими требованиями по хронометражу и обязательным фразам', badge: 'Видео ролик' },
+  { id: 'content_creator', title: '3. Контент-креатор', icon: Sparkles, desc: 'Авторский контент (обзор, распаковка, сравнение, реакция) с творческой свободой', badge: 'Авторский контент' },
+  { id: 'game_integration', title: '4. Игровая интеграция', icon: Gamepad2, desc: 'Для разработчиков игр (геймплей, механики, установка, промокоды и онлайн-баттлы)', badge: 'Game Dev' },
+  { id: 'tiktok_shop', title: '5. TikTok Shop', icon: ShoppingBag, desc: 'Прямая интеграция карточки товара, показы в корзине, клики и рекламные купоны', badge: 'TikTok Shop' },
+  { id: 'app_promotion', title: '6. Продвижение приложения', icon: Smartphone, desc: 'Генерация установок (App Store / Play Market), регистраций и использования приложения', badge: 'App Install' },
+  { id: 'website_promotion', title: '7. Продвижение сайта', icon: Globe2, desc: 'Переходы на сайт, демонстрация сервиса, регистрация, заявки и веб-промокоды', badge: 'Web Traffic' },
+  { id: 'offline_business', title: '8. Продвижение офлайн-бизнеса', icon: MapPin, desc: 'Привлечение гостей в ресторан, салон, фитнес или ивент по локации и промокодам', badge: 'Local Biz' },
+];
+
+export const EXTENDED_PAYMENT_MODELS_CONFIG: {
+  id: ExtendedPaymentModelType | 'fixed' | 'ccv_tiered' | 'follower_tiered' | 'performance' | 'hybrid';
+  label: string;
+  desc: string;
+  icon: any;
+}[] = [
+  { id: 'fixed', label: 'Фиксированная за задание', desc: 'Единоразовая выплата за выполнение ТЗ', icon: DollarSign },
+  { id: 'per_live', label: 'Оплата за один эфир', desc: 'Фиксированная ставка (например $100 за эфир)', icon: Radio },
+  { id: 'live_series', label: 'Оплата за серию эфиров', desc: 'Пакет из 5, 10 или 30 прямых эфиров', icon: Layers },
+  { id: 'per_video', label: 'Оплата за видеоролик', desc: 'Ставка за каждый опубликованный видеоролик', icon: Video },
+  { id: 'per_post', label: 'Оплата за каждый пост', desc: 'Фиксированное вознаграждение за публикацию', icon: FileText },
+  { id: 'cpa_install', label: 'CPA (За установку)', desc: 'Оплата за каждое скачивание и установку', icon: Smartphone },
+  { id: 'cpl_reg', label: 'CPL (За регистрацию)', desc: 'Оплата за создание профиля / лид', icon: UserCheck },
+  { id: 'cps_sale', label: 'CPS (За продажу)', desc: 'Оплата за каждую успешную оплату заказа', icon: ShoppingBag },
+  { id: 'promocode_revshare', label: '% по промокоду', desc: 'Стример получает роялти с каждой продажи', icon: Percent },
+  { id: 'cpm_views', label: 'CPM (За 1000 просмотров)', desc: 'Оплата за количество просмотров / охват', icon: Eye },
+  { id: 'cpc_clicks', label: 'CPC (За клики)', desc: 'Оплата за переход по уникальной ссылке', icon: TrendingUp },
+  { id: 'hybrid', label: 'Комбинированная модель', desc: 'Фикс + % с продаж + KPI бонус за онлайн', icon: Sparkles },
+];
+
 export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
   isOpen,
   onClose,
@@ -89,6 +149,101 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
   currentLang = 'ru'
 }) => {
   const [currentStep, setCurrentStep] = useState(1);
+
+  // DYNAMIC SCENARIO STATE (TZ 4.2)
+  const [scenarioType, setScenarioType] = useState<CampaignScenarioType>('live_integration');
+
+  // Scenario 1: LIVE
+  const [liveElements, setLiveElements] = useState<string[]>([
+    'verbal_mention', 'pinned_comment', 'product_demo', 'promo_code'
+  ]);
+  const [minLiveDurationMinutes, setMinLiveDurationMinutes] = useState(15);
+  const [mandatoryMentionsCount, setMandatoryMentionsCount] = useState(5);
+  const [startTiming, setStartTiming] = useState<'immediate' | 'after_15m' | 'after_30m' | 'flexible'>('after_15m');
+  const [repeatMentionsAllowed, setRepeatMentionsAllowed] = useState(true);
+
+  // Scenario 2: Video
+  const [minVideoDurationSec, setMinVideoDurationSec] = useState(60);
+  const [videoAspect, setVideoAspect] = useState<'vertical_9_16' | 'horizontal_16_9' | 'any'>('vertical_9_16');
+  const [mandatoryShotsText, setMandatoryShotsText] = useState('Крупный план логотипа, Использование продукта в кадре, Финальный призыв с промокодом');
+  const [mandatoryPhrasesText, setMandatoryPhrasesText] = useState('Переходите по ссылке в описании профиля, Используйте промокод NOVA2026');
+  const [subtitlesRequired, setSubtitlesRequired] = useState(true);
+  const [publicationDeadlineDays, setPublicationDeadlineDays] = useState(5);
+  const [keepPublicDays, setKeepPublicDays] = useState(30);
+
+  // Scenario 3: Content Creator
+  const [contentType, setContentType] = useState<'review' | 'unboxing' | 'comparison' | 'tutorial' | 'reaction' | 'compilation' | 'educational'>('review');
+  const [desiredOutcome, setDesiredOutcome] = useState('Показать реальные эмоции и преимущество продукта перед аналогами с авторской подачей.');
+
+  // Scenario 4: Game Integration
+  const [gameName, setGameName] = useState('CyberStrike Mobile');
+  const [gameLink, setGameLink] = useState('https://cyberstrike.game/download');
+  const [requiredGameplayMinutes, setRequiredGameplayMinutes] = useState(20);
+  const [demonstrateMechanicsText, setDemonstrateMechanicsText] = useState('Прохождение туториала, Мультиплеер баттл, Открытие кейса');
+  const [specificModeToPlay, setSpecificModeToPlay] = useState('PvP Режим 5v5');
+  const [gamePromoCode, setGamePromoCode] = useState('GAMER2026');
+  const [installDuringLive, setInstallDuringLive] = useState(true);
+  const [registerNewAccount, setRegisterNewAccount] = useState(true);
+
+  // Scenario 5: TikTok Shop
+  const [shopProductName, setShopProductName] = useState('Беспроводные Наушники ProSound');
+  const [shopProductUrl, setShopProductUrl] = useState('https://tiktok.com/shop/item/99201');
+  const [shopProductCardShow, setShopProductCardShow] = useState(true);
+  const [mandatoryProductShowCount, setMandatoryProductShowCount] = useState(10);
+  const [mandatoryClicksGoal, setMandatoryClicksGoal] = useState(500);
+  const [useShopCoupon, setUseShopCoupon] = useState(true);
+
+  // Scenario 6: App Promotion
+  const [appStoreUrl, setAppStoreUrl] = useState('https://apps.apple.com/app/id123456');
+  const [playStoreUrl, setPlayStoreUrl] = useState('https://play.google.com/store/apps/details?id=com.app');
+  const [showInstallation, setShowInstallation] = useState(true);
+  const [showRegistration, setShowRegistration] = useState(true);
+  const [appUseScenario, setAppUseScenario] = useState('Зарегистрироваться, сделать первый виртуальный перевод или тест сервиса');
+
+  // Scenario 7: Website Promotion
+  const [websiteUrl, setWebsiteUrl] = useState('https://novaboost.example.com');
+  const [showWebsiteDemo, setShowWebsiteDemo] = useState(true);
+  const [clickThroughRequired, setClickThroughRequired] = useState(true);
+  const [requireWebRegistration, setRequireWebRegistration] = useState(true);
+  const [requireWebLeadForm, setRequireWebLeadForm] = useState(false);
+  const [webPromoCode, setWebPromoCode] = useState('WEBBOOST20');
+
+  // Scenario 8: Offline Business
+  const [venueAddress, setVenueAddress] = useState('г. Алматы, пр. Достык 105, ТРЦ Dostyk Plaza');
+  const [promoPeriodStart, setPromoPeriodStart] = useState('2026-08-01');
+  const [promoPeriodEnd, setPromoPeriodEnd] = useState('2026-08-31');
+  const [geoRadiusKm, setGeoRadiusKm] = useState(15);
+
+  // SELECTION CRITERIA STATE (TZ 4.2)
+  const [avgVideoViewsMin, setAvgVideoViewsMin] = useState(5000);
+  const [avgLikesMin, setAvgLikesMin] = useState(500);
+  const [avgCommentsMin, setAvgCommentsMin] = useState(50);
+  const [avgSharesMin, setAvgSharesMin] = useState(20);
+  const [engagementRateMin, setEngagementRateMin] = useState(3.5);
+  const [integrationExperienceRequired, setIntegrationExperienceRequired] = useState(false);
+  const [tiktokShopActiveRequired, setTiktokShopActiveRequired] = useState(false);
+  const [liveCapabilityRequired, setLiveCapabilityRequired] = useState(true);
+  const [videoCapabilityRequired, setVideoCapabilityRequired] = useState(false);
+  const [readyToReceivePhysicalGoods, setReadyToReceivePhysicalGoods] = useState(false);
+  const [readyForOfflineEvents, setReadyForOfflineEvents] = useState(false);
+
+  // COOPERATION CONDITIONS STATE (TZ 4.2)
+  const [ndaRequired, setNdaRequired] = useState(false);
+  const [allowBrandAssetsUsage, setAllowBrandAssetsUsage] = useState(true);
+  const [preApproveScriptRequired, setPreApproveScriptRequired] = useState(true);
+  const [preApproveVideoRequired, setPreApproveVideoRequired] = useState(false);
+  const [deleteContentAfterCampaign, setDeleteContentAfterCampaign] = useState(false);
+  const [itemKeptByStreamer, setItemKeptByStreamer] = useState(true);
+  const [itemReturnRequired, setItemReturnRequired] = useState(false);
+  const [minAgeLimit, setMinAgeLimit] = useState(18);
+  const [mandatoryBrandbook, setMandatoryBrandbook] = useState(true);
+  const [nonCompeteDays, setNonCompeteDays] = useState(14);
+
+  // EXTENDED PAYMENT MODEL RATES (TZ 4.2)
+  const [unitRate, setUnitRate] = useState(100);
+  const [seriesCount, setSeriesCount] = useState(5);
+  const [revsharePercent, setRevsharePercent] = useState(15);
+  const [hybridKpiBonus, setHybridKpiBonus] = useState(200);
 
   // STEP 1: Basic Info
   const [title, setTitle] = useState('');
@@ -287,6 +442,84 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
         dispatchDays: productProvided ? productDispatchDays : undefined,
         deliveryDays: productProvided ? productDeliveryDays : undefined
       },
+      scenarioDetails: {
+        scenarioType,
+        liveElements,
+        minLiveDurationMinutes,
+        mandatoryMentionsCount,
+        startTiming,
+        repeatMentionsAllowed,
+        minVideoDurationSec,
+        videoAspect,
+        mandatoryShots: mandatoryShotsText.split(',').map(s => s.trim()).filter(Boolean),
+        mandatoryPhrases: mandatoryPhrasesText.split(',').map(s => s.trim()).filter(Boolean),
+        subtitlesRequired,
+        publicationDeadlineDays,
+        keepPublicDays,
+        contentType,
+        desiredOutcome,
+        gameName,
+        gameLink,
+        requiredGameplayMinutes,
+        demonstrateMechanics: demonstrateMechanicsText.split(',').map(s => s.trim()).filter(Boolean),
+        specificModeToPlay,
+        gamePromoCode,
+        installDuringLive,
+        registerNewAccount,
+        shopProductName,
+        shopProductUrl,
+        shopProductCardShow,
+        mandatoryProductShowCount,
+        mandatoryClicksGoal,
+        useShopCoupon,
+        appStoreUrl,
+        playStoreUrl,
+        showInstallation,
+        showRegistration,
+        appUseScenario,
+        websiteUrl,
+        showWebsiteDemo,
+        clickThroughRequired,
+        requireWebRegistration,
+        requireWebLeadForm,
+        webPromoCode,
+        venueAddress,
+        promoPeriodStart,
+        promoPeriodEnd,
+        geoRadiusKm
+      },
+      selectionCriteria: {
+        avgCcvMin: minCCV,
+        avgVideoViewsMin,
+        avgLikesMin,
+        avgCommentsMin,
+        avgSharesMin,
+        engagementRateMin,
+        targetCountries,
+        targetLanguages,
+        integrationExperienceRequired,
+        minContractCompletionRate: minCompletionRate,
+        minRating,
+        novaBoostAgencyOnly: agencyOnly,
+        kycVerifiedOnly: kycOnly,
+        tiktokShopActiveRequired,
+        liveCapabilityRequired,
+        videoCapabilityRequired,
+        readyToReceivePhysicalGoods,
+        readyForOfflineEvents
+      },
+      cooperationConditions: {
+        ndaRequired,
+        allowBrandAssetsUsage,
+        preApproveScriptRequired,
+        preApproveVideoRequired,
+        deleteContentAfterCampaign,
+        itemKeptByStreamer,
+        itemReturnRequired,
+        minAgeLimit,
+        mandatoryBrandbook,
+        nonCompeteDays
+      },
       paymentModel: {
         type: paymentModelType,
         fixedAmount,
@@ -295,7 +528,11 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
         performanceMetric,
         performanceRate,
         hybridBase,
-        hybridBonusPerCCV
+        hybridBonusPerCCV,
+        unitRate,
+        seriesCount,
+        revsharePercent,
+        hybridKpiBonus
       },
       executionRequirements: {
         minDurationMinutes,
@@ -401,6 +638,51 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                   <FileText className="w-5 h-5 text-cyan-400" />
                   <span>Шаг 1. Основная информация о компании & продукте</span>
                 </h3>
+              </div>
+
+              {/* Dynamic Scenario Selection Grid (TZ 4.2) */}
+              <div className="space-y-3 p-5 rounded-3xl bg-slate-950 border border-slate-800">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-cyan-400" />
+                    <span>Сценарий Рекламной Кампании (ТЗ №4.2) *</span>
+                  </label>
+                  <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-mono font-bold">
+                    Интерфейс подстроится под формат
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {SCENARIO_TYPES_CONFIG.map((sc) => {
+                    const IconComp = sc.icon;
+                    const isSel = scenarioType === sc.id;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => setScenarioType(sc.id)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
+                          isSel
+                            ? 'bg-gradient-to-br from-cyan-950/90 to-slate-900 border-cyan-500 text-white shadow-xl shadow-cyan-500/10'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <div className={`p-2 rounded-xl ${isSel ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'}`}>
+                              <IconComp className="w-4 h-4" />
+                            </div>
+                            <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full ${isSel ? 'bg-cyan-500/30 text-cyan-300 font-bold' : 'bg-slate-800 text-slate-400'}`}>
+                              {sc.badge}
+                            </span>
+                          </div>
+                          <h4 className="text-xs font-bold text-white">{sc.title}</h4>
+                          <p className="text-[10px] text-slate-400 mt-1 leading-relaxed line-clamp-2">{sc.desc}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -638,6 +920,29 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                 </div>
 
                 <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-300">Мин. Просмотров Роликов (Avg Views)</label>
+                  <input
+                    type="number"
+                    value={avgVideoViewsMin}
+                    onChange={(e) => setAvgVideoViewsMin(Number(e.target.value))}
+                    placeholder="5000"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:border-cyan-500 outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-300">Минимальный ER (Engagement Rate %)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={engagementRateMin}
+                    onChange={(e) => setEngagementRateMin(Number(e.target.value))}
+                    placeholder="3.5"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:border-cyan-500 outline-none"
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-300">Мин. % Завершённых Контрактов</label>
                   <input
                     type="number"
@@ -649,10 +954,10 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                 </div>
               </div>
 
-              {/* Status checkboxes */}
+              {/* Status & Capabilities checkboxes */}
               <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                <span className="text-xs font-bold text-slate-300">Статус и Членство Исполнителя:</span>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <span className="text-xs font-bold text-slate-300">Критерии Способностей и Статуса Исполнителя (ТЗ №4.2):</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
                     <input
                       type="checkbox"
@@ -670,7 +975,7 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                       onChange={(e) => setAgencyOnly(e.target.checked)}
                       className="w-4 h-4 accent-cyan-500"
                     />
-                    <span className="text-xs font-bold text-slate-200">Только участники NovaBoost Agency</span>
+                    <span className="text-xs font-bold text-slate-200">Только NovaBoost Agency</span>
                   </label>
 
                   <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
@@ -680,7 +985,37 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                       onChange={(e) => setKycOnly(e.target.checked)}
                       className="w-4 h-4 accent-cyan-500"
                     />
-                    <span className="text-xs font-bold text-slate-200">Только верифицированные (KYC)</span>
+                    <span className="text-xs font-bold text-slate-200">Верифицирован (KYC)</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tiktokShopActiveRequired}
+                      onChange={(e) => setTiktokShopActiveRequired(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Подключен TikTok Shop</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={readyToReceivePhysicalGoods}
+                      onChange={(e) => setReadyToReceivePhysicalGoods(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Готов принимать физический товар</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={readyForOfflineEvents}
+                      onChange={(e) => setReadyForOfflineEvents(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Готов посещать офлайн заведения</span>
                   </label>
                 </div>
               </div>
@@ -778,6 +1113,326 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                   </div>
                 </div>
               )}
+
+              {/* DYNAMIC SCENARIO PARAMETERS PANEL (TZ 4.2) */}
+              <div className="p-5 rounded-3xl bg-slate-950 border border-slate-800 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <h4 className="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
+                    <Sliders className="w-4 h-4 text-cyan-400" />
+                    <span>Параметры Сценария: {SCENARIO_TYPES_CONFIG.find(s => s.id === scenarioType)?.title}</span>
+                  </h4>
+                  <span className="text-[10px] text-slate-400 font-mono">ТЗ №4.2 Настройки</span>
+                </div>
+
+                {/* SCENARIO 1: LIVE */}
+                {scenarioType === 'live_integration' && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Мин. длительность эфира (мин)</label>
+                        <input
+                          type="number"
+                          value={minLiveDurationMinutes}
+                          onChange={(e) => setMinLiveDurationMinutes(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Обязательных упоминаний</label>
+                        <input
+                          type="number"
+                          value={mandatoryMentionsCount}
+                          onChange={(e) => setMandatoryMentionsCount(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Тайминг начала интеграции</label>
+                        <select
+                          value={startTiming}
+                          onChange={(e: any) => setStartTiming(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        >
+                          <option value="immediate">Сразу с первой минуты</option>
+                          <option value="after_15m">Через 15 минут после старта</option>
+                          <option value="after_30m">Через 30 минут после старта</option>
+                          <option value="flexible">На усмотрение стримера</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Повторы разрешены</label>
+                        <button
+                          type="button"
+                          onClick={() => setRepeatMentionsAllowed(!repeatMentionsAllowed)}
+                          className={`w-full py-2 rounded-xl text-xs font-bold transition-colors ${repeatMentionsAllowed ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}`}
+                        >
+                          {repeatMentionsAllowed ? 'Да, разрешено' : 'Нет, ровно 1 раз'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 2: VIDEO */}
+                {scenarioType === 'video_integration' && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Хронометраж ролика (сек)</label>
+                        <input
+                          type="number"
+                          value={minVideoDurationSec}
+                          onChange={(e) => setMinVideoDurationSec(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Формат Видео</label>
+                        <select
+                          value={videoAspect}
+                          onChange={(e: any) => setVideoAspect(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        >
+                          <option value="vertical_9_16">9:16 Вертикальное (Shorts/TikTok)</option>
+                          <option value="horizontal_16_9">16:9 Горизонтальное</option>
+                          <option value="any">Любой формат</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Срок публикации (дней)</label>
+                        <input
+                          type="number"
+                          value={publicationDeadlineDays}
+                          onChange={(e) => setPublicationDeadlineDays(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Обязательные кадры / ракурсы</label>
+                        <input
+                          type="text"
+                          value={mandatoryShotsText}
+                          onChange={(e) => setMandatoryShotsText(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Обязательные фразы голосом</label>
+                        <input
+                          type="text"
+                          value={mandatoryPhrasesText}
+                          onChange={(e) => setMandatoryPhrasesText(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 3: CONTENT CREATOR */}
+                {scenarioType === 'content_creator' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Тип Авторского Контента</label>
+                        <select
+                          value={contentType}
+                          onChange={(e: any) => setContentType(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        >
+                          <option value="review">Подробный Обзор Продукта</option>
+                          <option value="unboxing">Распаковка & Первые Эмоции</option>
+                          <option value="comparison">Сравнение с конкурентами</option>
+                          <option value="tutorial">Инструкция / Туториал</option>
+                          <option value="reaction">Реакция / Челлендж</option>
+                          <option value="educational">Образовательный ролик</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Желаемый Эмоциональный Эффект</label>
+                        <input
+                          type="text"
+                          value={desiredOutcome}
+                          onChange={(e) => setDesiredOutcome(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 4: GAME INTEGRATION */}
+                {scenarioType === 'game_integration' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Название Игры</label>
+                        <input
+                          type="text"
+                          value={gameName}
+                          onChange={(e) => setGameName(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Ссылка на Скачивание</label>
+                        <input
+                          type="text"
+                          value={gameLink}
+                          onChange={(e) => setGameLink(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Минут Геймплея в Эфире</label>
+                        <input
+                          type="number"
+                          value={requiredGameplayMinutes}
+                          onChange={(e) => setRequiredGameplayMinutes(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Механики для Демонстрации</label>
+                        <input
+                          type="text"
+                          value={demonstrateMechanicsText}
+                          onChange={(e) => setDemonstrateMechanicsText(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Игровой Промокод</label>
+                        <input
+                          type="text"
+                          value={gamePromoCode}
+                          onChange={(e) => setGamePromoCode(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 5: TIKTOK SHOP */}
+                {scenarioType === 'tiktok_shop' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Название Товара в Магазине</label>
+                        <input
+                          type="text"
+                          value={shopProductName}
+                          onChange={(e) => setShopProductName(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Ссылка на Карточку TikTok Shop</label>
+                        <input
+                          type="text"
+                          value={shopProductUrl}
+                          onChange={(e) => setShopProductUrl(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Целевое Кол-во Кликов</label>
+                        <input
+                          type="number"
+                          value={mandatoryClicksGoal}
+                          onChange={(e) => setMandatoryClicksGoal(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 6: APP PROMOTION */}
+                {scenarioType === 'app_promotion' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">App Store URL</label>
+                        <input
+                          type="text"
+                          value={appStoreUrl}
+                          onChange={(e) => setAppStoreUrl(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Google Play URL</label>
+                        <input
+                          type="text"
+                          value={playStoreUrl}
+                          onChange={(e) => setPlayStoreUrl(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 7: WEBSITE PROMOTION */}
+                {scenarioType === 'website_promotion' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">URL Веб-сайта / Сервиса</label>
+                        <input
+                          type="text"
+                          value={websiteUrl}
+                          onChange={(e) => setWebsiteUrl(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Веб-промокод</label>
+                        <input
+                          type="text"
+                          value={webPromoCode}
+                          onChange={(e) => setWebPromoCode(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SCENARIO 8: OFFLINE BUSINESS */}
+                {scenarioType === 'offline_business' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[10px] font-bold text-slate-300">Точный Адрес Заведения / Ивента</label>
+                        <input
+                          type="text"
+                          value={venueAddress}
+                          onChange={(e) => setVenueAddress(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-300">Радиус Локации (км)</label>
+                        <input
+                          type="number"
+                          value={geoRadiusKm}
+                          onChange={(e) => setGeoRadiusKm(Number(e.target.value))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-white text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -956,27 +1611,29 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                 </h3>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                {[
-                  { id: 'fixed', label: '1. Фиксированная' },
-                  { id: 'ccv_tiered', label: '2. От CCV Онлайн' },
-                  { id: 'follower_tiered', label: '3. От Подписчиков' },
-                  { id: 'performance', label: '4. За Результаты' },
-                  { id: 'hybrid', label: '5. Комбинированная' }
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setPaymentModelType(m.id as any)}
-                    className={`p-3 rounded-2xl border text-xs font-bold ${
-                      paymentModelType === m.id
-                        ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300 shadow-md'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {EXTENDED_PAYMENT_MODELS_CONFIG.map((m) => {
+                  const IconComp = m.icon;
+                  const isSel = paymentModelType === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setPaymentModelType(m.id as any)}
+                      className={`p-3 rounded-2xl border text-left transition-all ${
+                        isSel
+                          ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300 shadow-lg'
+                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <IconComp className={`w-4 h-4 ${isSel ? 'text-cyan-400' : 'text-slate-500'}`} />
+                        <span className="font-bold text-xs text-white">{m.label}</span>
+                      </div>
+                      <p className="text-[10px] text-slate-400 leading-tight">{m.desc}</p>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4">
@@ -1189,6 +1846,75 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                   ))}
                 </div>
               </div>
+
+              {/* Cooperation Conditions Constructor (TZ 4.2) */}
+              <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                <label className="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                  <span>Условия Сотрудничества & Безопасности (ТЗ №4.2):</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={ndaRequired}
+                      onChange={(e) => setNdaRequired(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Подписание NDA</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preApproveScriptRequired}
+                      onChange={(e) => setPreApproveScriptRequired(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Согласование сценария</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={preApproveVideoRequired}
+                      onChange={(e) => setPreApproveVideoRequired(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Согласование готового видео</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={deleteContentAfterCampaign}
+                      onChange={(e) => setDeleteContentAfterCampaign(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Удалить контент после кампании</span>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={mandatoryBrandbook}
+                      onChange={(e) => setMandatoryBrandbook(e.target.checked)}
+                      className="w-4 h-4 accent-cyan-500"
+                    />
+                    <span className="text-xs font-bold text-slate-200">Соблюдение брендбука</span>
+                  </label>
+
+                  <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                    <span className="text-xs font-bold text-slate-300">Запрет конкурентов (дней):</span>
+                    <input
+                      type="number"
+                      value={nonCompeteDays}
+                      onChange={(e) => setNonCompeteDays(Number(e.target.value))}
+                      className="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-white text-xs font-mono outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -1250,13 +1976,13 @@ export const CampaignBuilderModal: React.FC<CampaignBuilderModalProps> = ({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
-                  <p className="text-[10px] font-mono text-indigo-400 uppercase font-bold">Комиссия NovaBoost (40%)</p>
-                  <p className="text-xl font-black text-indigo-300 mt-1">${platformCommission.toLocaleString()}</p>
+                  <p className="text-[10px] font-mono text-indigo-400 uppercase font-bold">Депозит Эскроу</p>
+                  <p className="text-xl font-black text-indigo-300 mt-1">100% Защищен</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                  <p className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Выплата Авторам (60%)</p>
-                  <p className="text-xl font-black text-emerald-400 mt-1">${streamerPayoutsTotal.toLocaleString()}</p>
+                  <p className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Статус Выплат</p>
+                  <p className="text-xl font-black text-emerald-400 mt-1">По Факту ТЗ</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/20">

@@ -140,6 +140,9 @@ export const StreamerDashboard: React.FC<StreamerDashboardProps> = ({
             <Wallet className="w-4 h-4" />
             <span>{getTranslation(currentLang, 'instantPayoutRequest')}</span>
           </button>
+          <div className="text-[10px] text-slate-400 font-mono mt-0.5 text-right">
+            * При выводе комиссия платформы составляет 40%
+          </div>
         </div>
       </div>
 

@@ -1,0 +1,7 @@
+# robots.txt for NovaBoost Brand Connect
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://novaboost.example.com/sitemap.xml

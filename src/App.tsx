@@ -34,6 +34,7 @@ import { AuthModal } from './components/AuthModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { StreamerProfilePage } from './components/StreamerProfilePage';
 import { AdvertiserProfilePage } from './components/AdvertiserProfilePage';
+import { SEOHead } from './components/SEOHead';
 import { auth, db, doc, getDoc, signOut, onAuthStateChanged } from './lib/firebase';
 
 export default function App() {
@@ -360,6 +361,9 @@ export default function App() {
   return (
     <div className={`min-h-screen ${isDarkMode ? 'bg-slate-950 text-slate-100 font-sans selection:bg-pink-500 selection:text-white' : 'bg-slate-900 text-slate-100'} transition-colors duration-300 relative`}>
       
+      {/* Dynamic SEO Title & Meta Description Handler */}
+      <SEOHead activeTab={activeTab} lang={currentLang} />
+
       {/* Dynamic Background Animated Floating Cards */}
       <FloatingBackgroundCards />
 
@@ -391,6 +395,7 @@ export default function App() {
             <HeroSection
               currentLang={currentLang}
               currentCurrency={currentCurrency}
+              campaigns={campaigns}
               onExploreClick={() => setActiveTab('marketplace')}
               onAiMatchClick={() => {
                 if (campaigns.length > 0) setAiMatchCampaign(campaigns[0]);

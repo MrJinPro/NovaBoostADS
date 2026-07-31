@@ -51,6 +51,128 @@ export interface CampaignProductDetails {
   deliveryDays?: number;
 }
 
+export type CampaignScenarioType =
+  | 'live_integration'
+  | 'video_integration'
+  | 'content_creator'
+  | 'game_integration'
+  | 'tiktok_shop'
+  | 'app_promotion'
+  | 'website_promotion'
+  | 'offline_business';
+
+export type ExtendedPaymentModelType =
+  | 'fixed_task'
+  | 'per_live'
+  | 'live_series'
+  | 'per_video'
+  | 'per_post'
+  | 'cpa_install'
+  | 'cpl_reg'
+  | 'cps_sale'
+  | 'promocode_revshare'
+  | 'cpm_views'
+  | 'cpc_clicks'
+  | 'combined';
+
+export interface CampaignScenarioDetails {
+  scenarioType: CampaignScenarioType;
+  // 1. LIVE Integration
+  liveElements?: string[]; // 'verbal_mention', 'banner_overlay', 'pinned_comment', 'product_demo', 'product_use', 'branded_clothing', 'logo_placement', 'branded_background', 'giveaway', 'promo_code', 'qr_code', 'link_in_bio'
+  minLiveDurationMinutes?: number;
+  mandatoryMentionsCount?: number;
+  startTiming?: 'immediate' | 'after_15m' | 'after_30m' | 'flexible';
+  repeatMentionsAllowed?: boolean;
+
+  // 2. Video Integration
+  minVideoDurationSec?: number;
+  videoAspect?: 'vertical_9_16' | 'horizontal_16_9' | 'any';
+  mandatoryShots?: string[];
+  mandatoryPhrases?: string[];
+  subtitlesRequired?: boolean;
+  publicationDeadlineDays?: number;
+  keepPublicDays?: number;
+
+  // 3. Content Creator
+  contentType?: 'review' | 'unboxing' | 'comparison' | 'tutorial' | 'reaction' | 'compilation' | 'educational';
+  desiredOutcome?: string;
+
+  // 4. Game Integration
+  gameName?: string;
+  gameLink?: string;
+  requiredGameplayMinutes?: number;
+  demonstrateMechanics?: string[];
+  specificModeToPlay?: string;
+  gamePromoCode?: string;
+  installDuringLive?: boolean;
+  registerNewAccount?: boolean;
+
+  // 5. TikTok Shop
+  shopProductName?: string;
+  shopProductUrl?: string;
+  shopProductCardShow?: boolean;
+  mandatoryProductShowCount?: number;
+  mandatoryClicksGoal?: number;
+  useShopCoupon?: boolean;
+
+  // 6. App Promotion
+  appStoreUrl?: string;
+  playStoreUrl?: string;
+  showInstallation?: boolean;
+  showRegistration?: boolean;
+  appUseScenario?: string;
+
+  // 7. Website Promotion
+  websiteUrl?: string;
+  showWebsiteDemo?: boolean;
+  clickThroughRequired?: boolean;
+  requireWebRegistration?: boolean;
+  requireWebLeadForm?: boolean;
+  webPromoCode?: string;
+
+  // 8. Offline Business
+  venueAddress?: string;
+  promoPeriodStart?: string;
+  promoPeriodEnd?: string;
+  geoRadiusKm?: number;
+  geoRestrictions?: string[];
+}
+
+export interface CampaignSelectionCriteria {
+  avgCcvMin?: number;
+  avgVideoViewsMin?: number;
+  avgLikesMin?: number;
+  avgCommentsMin?: number;
+  avgSharesMin?: number;
+  engagementRateMin?: number;
+  targetCountries?: string[];
+  targetLanguages?: LanguageCode[];
+  nicheCategories?: string[];
+  integrationExperienceRequired?: boolean;
+  minContractCompletionRate?: number;
+  minRating?: number;
+  novaBoostAgencyOnly?: boolean;
+  kycVerifiedOnly?: boolean;
+  tiktokShopActiveRequired?: boolean;
+  liveCapabilityRequired?: boolean;
+  videoCapabilityRequired?: boolean;
+  readyToReceivePhysicalGoods?: boolean;
+  readyForOfflineEvents?: boolean;
+}
+
+export interface CampaignCooperationConditions {
+  ndaRequired?: boolean;
+  allowBrandAssetsUsage?: boolean;
+  preApproveScriptRequired?: boolean;
+  preApproveVideoRequired?: boolean;
+  deleteContentAfterCampaign?: boolean;
+  itemKeptByStreamer?: boolean;
+  itemReturnRequired?: boolean;
+  minAgeLimit?: number;
+  mandatoryBrandbook?: boolean;
+  nonCompeteDays?: number;
+}
+
 export interface CampaignCCVTier {
   rangeLabel: string;
   minCCV: number;
@@ -64,7 +186,7 @@ export interface CampaignFollowerTier {
 }
 
 export interface CampaignPaymentModel {
-  type: 'fixed' | 'ccv_tiered' | 'follower_tiered' | 'performance' | 'hybrid';
+  type: 'fixed' | 'ccv_tiered' | 'follower_tiered' | 'performance' | 'hybrid' | ExtendedPaymentModelType;
   fixedAmount?: number;
   ccvTiers?: CampaignCCVTier[];
   followerTiers?: CampaignFollowerTier[];
@@ -72,6 +194,11 @@ export interface CampaignPaymentModel {
   performanceRate?: number;
   hybridBase?: number;
   hybridBonusPerCCV?: number;
+  // Extended fields for TZ 4.2
+  unitRate?: number; // e.g. rate per live, rate per video, rate per install, rate per 1000 views
+  seriesCount?: number; // e.g. 5, 10, 30 lives
+  revsharePercent?: number; // % from sales via promocode
+  hybridKpiBonus?: number;
 }
 
 export interface CampaignExecutionRequirements {
@@ -118,6 +245,9 @@ export interface Campaign {
   integrationFormats?: CampaignIntegrationFormat[];
   brandMaterials?: CampaignBrandMaterial[];
   productDetails?: CampaignProductDetails;
+  scenarioDetails?: CampaignScenarioDetails;
+  selectionCriteria?: CampaignSelectionCriteria;
+  cooperationConditions?: CampaignCooperationConditions;
   paymentModel?: CampaignPaymentModel;
   executionRequirements?: CampaignExecutionRequirements;
   verificationMethods?: ('euler_stream' | 'ai_vod' | 'manual_moderator' | 'manual_advertiser')[];

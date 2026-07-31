@@ -76,7 +76,7 @@ export const FloatingBackgroundCards: React.FC = () => {
               <Lock className="w-4 h-4 text-emerald-400" />
               <span className="text-xs font-mono text-slate-300">NovaBoost Safe Vault</span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold font-mono">60% / 40% Split</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold font-mono">100% Escrow Protected</span>
           </div>
           <div className="mt-2 text-xs font-extrabold text-white truncate">TikTok LIVE Escrow Contract</div>
           <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-slate-400">

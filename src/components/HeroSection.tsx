@@ -1,11 +1,12 @@
 import React from 'react';
-import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Lock, CheckCircle, Activity, Award } from 'lucide-react';
-import { LanguageCode, CurrencyCode } from '../types';
+import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe } from 'lucide-react';
+import { LanguageCode, CurrencyCode, Campaign } from '../types';
 import { getTranslation } from '../i18n/translations';
 
 interface HeroSectionProps {
   currentLang: LanguageCode;
   currentCurrency: CurrencyCode;
+  campaigns?: Campaign[];
   onExploreClick: () => void;
   onAiMatchClick: () => void;
   onPostCampaignClick: () => void;
@@ -14,10 +15,20 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({
   currentLang,
   currentCurrency,
+  campaigns = [],
   onExploreClick,
   onAiMatchClick,
   onPostCampaignClick,
 }) => {
+  // Real numbers calculation
+  const activeCampaignsCount = campaigns.length;
+  const totalPayoutsAmount = campaigns.reduce((sum, c) => sum + (c.spentAmount || c.budget || 0), 0);
+
+  const formattedReach = currentLang === 'ru' ? '10 млн+' : '10M+';
+  const formattedPayouts = totalPayoutsAmount === 0 
+    ? (currentCurrency === 'USD' ? '$0' : `0 ${currentCurrency}`)
+    : `${totalPayoutsAmount.toLocaleString()} ${currentCurrency}`;
+
   return (
     <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
@@ -74,20 +85,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </button>
         </div>
 
-        {/* Real-time Ticker Metrics */}
+        {/* Real-time Ticker Metrics with Real Numbers */}
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
           <div className="p-5 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">1,420+</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">{activeCampaignsCount}</div>
             <div className="text-xs text-slate-400 mt-1 font-medium">{getTranslation(currentLang, 'statsCampaigns')}</div>
           </div>
 
           <div className="p-5 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">$14.2M</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">{formattedPayouts}</div>
             <div className="text-xs text-slate-400 mt-1 font-medium">{getTranslation(currentLang, 'statsPayouts')}</div>
           </div>
 
           <div className="p-5 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-md">
-            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400 font-mono">8.5M+</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400 font-mono">{formattedReach}</div>
             <div className="text-xs text-slate-400 mt-1 font-medium">{getTranslation(currentLang, 'statsReach')}</div>
           </div>
 

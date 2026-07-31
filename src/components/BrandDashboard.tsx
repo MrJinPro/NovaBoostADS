@@ -231,7 +231,7 @@ export const BrandDashboard: React.FC<BrandDashboardProps> = ({
             <span>Кабинет Рекламодателя TikTok</span>
           </h2>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Управление TikTok контрактами, проверка авторов и прозрачные выплаты (60% автор / 40% комиссия платформы)
+            Управление TikTok контрактами, проверка авторов и 100% безопасность Эскроу-выплат
           </p>
         </div>
 
@@ -325,18 +325,13 @@ export const BrandDashboard: React.FC<BrandDashboardProps> = ({
 
                 <div className="flex flex-wrap items-center gap-6 font-mono text-right">
                   <div>
-                    <div className="text-[10px] text-slate-500 uppercase">Выплата Стримеру (60%)</div>
-                    <div className="text-sm font-bold text-emerald-400">${(cmp.payoutPerStreamer || cmp.budgetTotal * 0.6).toLocaleString()} {currentCurrency}</div>
-                  </div>
-
-                  <div>
-                    <div className="text-[10px] text-slate-500 uppercase">Комиссия (40%)</div>
-                    <div className="text-sm font-bold text-indigo-400">${(cmp.platformCommission || cmp.budgetTotal * 0.4).toLocaleString()} {currentCurrency}</div>
-                  </div>
-
-                  <div>
                     <div className="text-[10px] text-slate-500 uppercase">Бюджет В Эскроу</div>
                     <div className="text-sm font-bold text-cyan-400">${cmp.budgetTotal.toLocaleString()} {currentCurrency}</div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] text-slate-500 uppercase">Эскроу Защита</div>
+                    <div className="text-sm font-bold text-emerald-400">100% Защита</div>
                   </div>
 
                   <button
@@ -665,12 +660,12 @@ export const BrandDashboard: React.FC<BrandDashboardProps> = ({
               </div>
             </div>
 
-            {/* SECTION 5: BUDGET & FINANCIAL SPLIT (60% / 40%) */}
+            {/* SECTION 5: BUDGET & FINANCIAL SPLIT */}
             <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
                   <Receipt className="w-4 h-4" />
-                  <span>5. Расчет Бюджета и Счета (60% Автор / 40% Комиссия Платформы)</span>
+                  <span>5. Расчет Бюджета Кампании и Счета</span>
                 </div>
               </div>
 
@@ -686,16 +681,16 @@ export const BrandDashboard: React.FC<BrandDashboardProps> = ({
                 </div>
 
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Выплата TikTok Стримеру (60%)</div>
+                  <div className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Депозит В Эскроу</div>
                   <div className="text-lg font-black text-emerald-400 font-mono mt-0.5">
-                    ${streamerPayoutTotal.toLocaleString()} {currentCurrency}
+                    ${budgetTotal.toLocaleString()} {currentCurrency}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-                  <div className="text-[10px] font-mono text-indigo-400 uppercase font-bold">Комиссия Платформы (40%)</div>
-                  <div className="text-lg font-black text-indigo-400 font-mono mt-0.5">
-                    ${platformFeeTotal.toLocaleString()} {currentCurrency}
+                  <div className="text-[10px] font-mono text-indigo-400 uppercase font-bold">Гарантия Безопасности</div>
+                  <div className="text-lg font-black text-indigo-300 font-mono mt-0.5">
+                    100% Escrow
                   </div>
                 </div>
               </div>
@@ -823,15 +818,15 @@ export const BrandDashboard: React.FC<BrandDashboardProps> = ({
                 <span className="font-bold text-pink-400">{generatedInvoice.city}, {generatedInvoice.country}</span>
               </div>
 
-              {/* Split Breakdown */}
+              {/* Budget Breakdown */}
               <div className="pt-2 space-y-2">
                 <div className="flex justify-between text-emerald-400 font-bold">
-                  <span>Гонорар TikTok Автора (60%):</span>
-                  <span>${generatedInvoice.streamerPayout60.toLocaleString()} {generatedInvoice.currency}</span>
+                  <span>Депозит в Эскроу Защиту:</span>
+                  <span>${generatedInvoice.totalAmount.toLocaleString()} {generatedInvoice.currency}</span>
                 </div>
                 <div className="flex justify-between text-indigo-400 font-bold">
-                  <span>Комиссия Платформы (40%):</span>
-                  <span>${generatedInvoice.platformCommission40.toLocaleString()} {generatedInvoice.currency}</span>
+                  <span>Гарантия Исполнения:</span>
+                  <span>100% Escrow Protection</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-black text-cyan-400">
                   <span>ИТОГО К ОПЛАТЕ:</span>
