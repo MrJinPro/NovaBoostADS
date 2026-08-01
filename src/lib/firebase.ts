@@ -85,6 +85,45 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
+export function sanitizeData<T>(obj: T): T {
+  if (obj === null || obj === undefined || typeof obj !== 'object') {
+    return obj;
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(item => sanitizeData(item)).filter(item => item !== undefined) as unknown as T;
+  }
+  const cleanObj: Record<string, any> = {};
+  Object.keys(obj as Record<string, any>).forEach(key => {
+    const val = (obj as Record<string, any>)[key];
+    if (val !== undefined) {
+      if (val !== null && typeof val === 'object' && !(val instanceof Timestamp) && !(val instanceof Date)) {
+        cleanObj[key] = sanitizeData(val);
+      } else {
+        cleanObj[key] = val;
+      }
+    }
+  });
+  return cleanObj as T;
+}
+
+const safeSetDoc = (reference: any, data: any, options?: any) => {
+  const clean = sanitizeData(data);
+  return options ? setDoc(reference, clean, options) : setDoc(reference, clean);
+};
+
+const safeAddDoc = (reference: any, data: any) => {
+  const clean = sanitizeData(data);
+  return addDoc(reference, clean);
+};
+
+const safeUpdateDoc = (reference: any, dataOrField: any, ...rest: any[]) => {
+  if (typeof dataOrField === 'object' && dataOrField !== null) {
+    const clean = sanitizeData(dataOrField);
+    return updateDoc(reference, clean);
+  }
+  return (updateDoc as any)(reference, dataOrField, ...rest);
+};
+
 export {
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -93,14 +132,14 @@ export {
   onAuthStateChanged,
   doc,
   getDoc,
-  setDoc,
-  updateDoc,
+  safeSetDoc as setDoc,
+  safeUpdateDoc as updateDoc,
   collection,
   query,
   where,
   getDocs,
   onSnapshot,
-  addDoc,
+  safeAddDoc as addDoc,
   Timestamp
 };
 export type { FirebaseUser };

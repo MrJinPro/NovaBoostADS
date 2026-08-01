@@ -35,7 +35,7 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { StreamerProfilePage } from './components/StreamerProfilePage';
 import { AdvertiserProfilePage } from './components/AdvertiserProfilePage';
 import { SEOHead } from './components/SEOHead';
-import { auth, db, doc, getDoc, signOut, onAuthStateChanged } from './lib/firebase';
+import { auth, db, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, signOut, onAuthStateChanged, sanitizeData } from './lib/firebase';
 
 export default function App() {
   // Authentication State (Starts strictly NULL - no pre-logged-in user)
@@ -118,6 +118,83 @@ export default function App() {
     });
 
     return () => unsubscribe();
+  }, []);
+
+  // Real-time Firestore Sync for Campaigns
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, 'campaigns'), (snapshot) => {
+      const list: Campaign[] = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        list.push({ id: docSnap.id, ...data } as Campaign);
+      });
+      list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      setCampaigns(list);
+    }, (err) => {
+      console.warn("Firestore campaigns sync error:", err);
+    });
+    return () => unsub();
+  }, []);
+
+  // Real-time Firestore Sync for Applications
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, 'applications'), (snapshot) => {
+      const list: CampaignApplication[] = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        list.push({ id: docSnap.id, ...data } as CampaignApplication);
+      });
+      list.sort((a, b) => new Date(b.appliedAt || 0).getTime() - new Date(a.appliedAt || 0).getTime());
+      setApplications(list);
+    }, (err) => {
+      console.warn("Firestore applications sync error:", err);
+    });
+    return () => unsub();
+  }, []);
+
+  // Real-time Firestore Sync for Streamers
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, 'users'), (snapshot) => {
+      const streamersList: StreamerProfile[] = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data.role === 'streamer') {
+          const cleanHandle = (data.tikTokHandle || data.email?.split('@')[0] || docSnap.id).replace(/^@/, '');
+          streamersList.push({
+            id: docSnap.id,
+            name: data.fullName || `@${cleanHandle}`,
+            handle: `@${cleanHandle}`,
+            avatar: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${cleanHandle}`,
+            verified: true,
+            primaryPlatform: 'tiktok_live',
+            primaryCategory: data.nicheCategory || 'Общение & Лайв',
+            country: data.country || 'СНГ',
+            languages: [data.language || 'ru'],
+            avgViewers: Number(data.avgCcv) || 0,
+            followers: Number(data.followers) || 0,
+            engagementRate: 6.5,
+            rating: 5.0,
+            reviewsCount: 0,
+            completedDeals: 0,
+            totalEarned: 0,
+            bio: data.bio || `TikTok автор (@${cleanHandle})`,
+            isLive: false,
+            channels: [
+              {
+                platform: 'tiktok_live',
+                url: `https://tiktok.com/@${cleanHandle}`,
+                followers: Number(data.followers) || 0,
+                avgCCV: Number(data.avgCcv) || 0
+              }
+            ]
+          });
+        }
+      });
+      setRegisteredStreamers(streamersList);
+    }, (err) => {
+      console.warn("Firestore streamers sync error:", err);
+    });
+    return () => unsub();
   }, []);
 
   // Registration Modal State
@@ -257,28 +334,34 @@ export default function App() {
   };
 
   // Handle new campaign creation from Brand Dashboard
-  const handleCreateCampaign = (newCmp: Campaign) => {
-    setCampaigns([newCmp, ...campaigns]);
+  const handleCreateCampaign = async (newCmp: Campaign) => {
+    setCampaigns(prev => [newCmp, ...prev]);
     setEscrowBalance(prev => prev + newCmp.budgetTotal);
+    try {
+      await setDoc(doc(db, 'campaigns', newCmp.id), sanitizeData(newCmp));
+    } catch (err) {
+      console.error("Error saving campaign to Firestore:", err);
+    }
   };
 
   // Handle streamer campaign application
-  const handleApplyToCampaign = (campaign: Campaign, message: string, proposedPrice: number) => {
+  const handleApplyToCampaign = async (campaign: Campaign, message: string, proposedPrice: number) => {
     if (!authUser) {
       setIsAuthModalOpen(true);
       return;
     }
 
     const currentStreamer = registeredStreamers.find(s => s.handle.toLowerCase().includes((authUser.tikTokHandle || '').toLowerCase())) || {
-      id: `str-${Date.now()}`,
+      id: authUser.id,
       name: authUser.fullName,
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${authUser.fullName}`,
+      avatar: authUser.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${authUser.fullName}`,
       rating: 5.0
     };
 
     const newApp: CampaignApplication = {
-      id: `app-${Date.now()}`,
+      id: `app-${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       campaignId: campaign.id,
+      campaignTitle: campaign.title,
       streamerId: currentStreamer.id,
       streamerName: currentStreamer.name,
       streamerAvatar: currentStreamer.avatar,
@@ -290,37 +373,52 @@ export default function App() {
       escrowStatus: 'locked'
     };
 
-    setApplications([newApp, ...applications]);
+    setApplications(prev => [newApp, ...prev]);
+    try {
+      await setDoc(doc(db, 'applications', newApp.id), sanitizeData(newApp));
+    } catch (err) {
+      console.error("Error saving application to Firestore:", err);
+    }
   };
 
   // Handle proof submission
-  const handleSubmitProof = (appId: string, proofUrl: string, proofNotes: string) => {
+  const handleSubmitProof = async (appId: string, proofUrl: string, proofNotes: string) => {
+    const updatedFields = {
+      status: 'proof_submitted' as const,
+      proofUrl,
+      proofNotes,
+      proofSubmittedAt: new Date().toISOString()
+    };
     setApplications(apps => apps.map(a => {
       if (a.id === appId) {
-        return {
-          ...a,
-          status: 'proof_submitted',
-          proofUrl,
-          proofNotes,
-          proofSubmittedAt: new Date().toISOString()
-        };
+        return { ...a, ...updatedFields };
       }
       return a;
     }));
+    try {
+      await updateDoc(doc(db, 'applications', appId), sanitizeData(updatedFields));
+    } catch (err) {
+      console.error("Error updating proof in Firestore:", err);
+    }
   };
 
   // Handle application acceptance / escrow payout release
-  const handleApproveApplication = (appId: string) => {
+  const handleApproveApplication = async (appId: string) => {
+    const updatedFields = {
+      status: 'paid' as const,
+      escrowStatus: 'released' as const
+    };
     setApplications(apps => apps.map(a => {
       if (a.id === appId) {
-        return {
-          ...a,
-          status: 'paid',
-          escrowStatus: 'released'
-        };
+        return { ...a, ...updatedFields };
       }
       return a;
     }));
+    try {
+      await updateDoc(doc(db, 'applications', appId), sanitizeData(updatedFields));
+    } catch (err) {
+      console.error("Error approving application in Firestore:", err);
+    }
   };
 
   // Handle streamer instant payout request

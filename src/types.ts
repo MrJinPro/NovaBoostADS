@@ -518,6 +518,7 @@ export interface Invoice {
 export interface CampaignApplication {
   id: string;
   campaignId: string;
+  campaignTitle?: string;
   streamerId: string;
   streamerName: string;
   streamerAvatar: string;

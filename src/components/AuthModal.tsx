@@ -27,6 +27,7 @@ import {
   getDocs,
   doc,
   setDoc,
+  sanitizeData,
   handleFirestoreError,
   OperationType
 } from '../lib/firebase';
@@ -167,7 +168,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           likes: 0,
           avgCcv: 0
         };
-        await setDoc(userDocRef, newUserProfile);
+        await setDoc(userDocRef, sanitizeData(newUserProfile));
       } else {
         // Update last login timestamp in Firestore
         try {
@@ -388,7 +389,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       // Save to Firestore
       try {
-        await setDoc(userDocRef, userProfile);
+        await setDoc(userDocRef, sanitizeData(userProfile));
       } catch (fErr) {
         handleFirestoreError(fErr, OperationType.WRITE, `users/${userUid}`);
       }
